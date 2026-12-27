@@ -336,3 +336,156 @@ P:[],S:[
 ]}}};
 Object.assign(window,{MED,ecg,curves,body,organ,mind,compare,chain,limb,tdp,V,W});
 })();
+
+// 12-lead teaching drawings and the Cabrera circle. Only I and II (and V1 to V6) are drawn from numbers:
+// III, aVR, aVL and aVF are calculated from I and II (Einthoven, Goldberger), so the limb leads always fit together.
+(()=>{
+const R=Math.PI/180,LIMB=['I','II','III','aVR','aVL','aVF'],CH=['V1','V2','V3','V4','V5','V6'];
+const val=(k,t)=>{const n=k.length-1;if(n<1||t<=k[0][0]||t>=k[n][0])return 0;let i=1;while(k[i][0]<t)i++;const s=j=>(k[j][1]-k[j-1][1])/(k[j][0]-k[j-1][0]),m=j=>j<1||j>=n||s(j)*s(j+1)<=0?0:2*s(j)*s(j+1)/(s(j)+s(j+1)),[a,b]=k[i-1],[c,d]=k[i],h=c-a,u=(t-a)/h;return(2*u**3-3*u*u+1)*b+(u**3-2*u*u+u)*h*m(i-1)+(3*u*u-2*u**3)*d+(u**3-u*u)*h*m(i)};
+// frontal plane: [amplitude, angle]; chest lead: [q, R, S, ST, T]
+const F={p:[.12,50],q:[.08,200],r:[.85,50],s:[.14,-70],st:[0,0],t:[.26,42]};
+const C={V1:[0,.2,-.8,0,.05],V2:[0,.35,-1.1,.04,.4],V3:[0,.65,-.7,.04,.45],V4:[-.04,1.15,-.35,0,.4],V5:[-.08,1.1,-.12,0,.32],V6:[-.08,.85,-.04,0,.26]};
+const B={rr:800,s:260,pr:160,qt:380,w:170,qd:90,D:1400,o:0};
+const fl=t=>{const x=((t%200)+200)%200/200;return x<.7?-.32*x:-.224*(1-x)/.3},bump=t=>{const x=((t%200)+200)%200;return x<90?.13*Math.sin(Math.PI*x/90)**2:0},fib=(t,a)=>a*(.5*Math.sin(t/27)+.35*Math.sin(t/19+1)+.2*Math.sin(t/12+2));
+const PV={V1:.05,V2:.07,V3:.08,V4:.08,V5:.08,V6:.08};
+// one beat of one lead as [time, height] points
+const qrs=(q,r,s,d,st)=>[[0,0],[d*.15,q],[d*.44,r],[d*.73,s],[d,st]],rep=(d,st,T,qt,w)=>[[Math.max(qt-w,d+8),st],[qt-w*.4,T],[qt,0]];
+const beat=(P,b,n)=>{const c={...P,...b},d=c.qd;if(n==='I'||n==='II'){const A=n==='I'?0:60,f={...F,...(c.ax===undefined?{}:{r:[.85,c.ax],q:[.08,c.ax+150],s:[.14,c.ax-120],t:[.26,c.ax*.6+12]}),...c.F},a=([m,g])=>m*Math.cos((g-A)*R);
+return f.x?f.x.map(([t,m,g])=>[t,a([m,g])]):[...qrs(a(f.q),a(f.r),a(f.s),d,a(f.st)),...rep(d,a(f.st),a(f.t),c.qt,c.w)]}
+const v=c.V?.[n]??(c.V?.all?C[n].map((x,i)=>c.V.all[i]??x):C[n]);return Array.isArray(v[0])?v:[...qrs(v[0],v[1],v[2],d,v[3]),...rep(d,v[3],v[4],c.qt,c.w)]};
+const make=P0=>{const P={...B,...P0},N=Math.floor(P.D/4)+1,rs=(P.r||[...Array(Math.ceil((P.o+P.D)/P.rr)+2)].map((_,i)=>P.s+(i-1)*P.rr)).map(e=>typeof e==='number'?{at:e}:e),ps=P.p0?[]:P.P||rs.filter(b=>!b.np).map(b=>b.at-(b.pr||P.pr));
+const tr=n=>{const L=rs.map(b=>[b.at,beat(P,b,n),b.z?b.z(n):1]),fr=n==='I'||n==='II',A=n==='I'?0:60,p=P.F?.p||F.p,ph=fr?p[0]*Math.cos((p[1]-A)*R):PV[n]*(p[0]/.12),pk=fr?null:n==='V1'?[[0,0],[28,.05],[62,-.035],[90,0]]:0;
+const pd=P.pd?(fr?-.06*Math.cos((45-A)*R):n==='V1'?.04:-.05):0,um=P.u?(fr?.07*Math.cos((50-A)*R):P.u*({V1:.5,V2:1,V3:1,V4:.7,V5:.45,V6:.35})[n]):0;
+return[...Array(N)].map((_,i)=>{const t=P.o+i*4;let y=0;for(const[a,k,z]of L)if(t>a-20&&t<a+800)y+=val(k,t-a)*z;for(const a of ps)y+=pd?val([[0,0],[45,ph],[90,pd],[P.pr-12,pd],[P.pr,0]],t-a):val(P.p0?[]:pk&&!P.flatP?pk:[[0,0],[45,ph],[90,0]],t-a);
+if(um)for(const b of rs)y+=val([[0,0],[70,um],[160,0]],t-b.at-P.qt-6);
+if(P.f==='fib')y+=fib(t,n==='V1'?.11:n==='II'?.07:n==='I'?.03:.035);if(P.f==='flutter')y+=n==='I'?.1*fl(t):n==='II'?fl(t):n==='V1'?bump(t):n==='V2'?.5*bump(t):0;return y})};
+const o={I:tr('I'),II:tr('II')},g=(a,b)=>o.I.map((x,i)=>a*x+b*o.II[i]);Object.assign(o,{III:g(-1,1),aVR:g(-.5,-.5),aVL:g(1,-.5),aVF:g(-.5,1),'−aVR':g(.5,.5)});if(!P.limb)CH.forEach(n=>o[n]=tr(n));return{o,P}};
+const e=(n,a,t='')=>`<${n} ${Object.entries(a).map(([q,v])=>`${q}="${v}"`).join(' ')}>${t}</${n}>`;
+// grid of leads, column by column; every row is as high as its traces need, 1 small box stays 40 ms and 0.1 mV
+const sheet=(P0,names,cols,W,hl=[],fix)=>{const {o,P}=make(P0),k=(W/cols)/P.D,mm=40*k,mv=10*mm,rows=Math.ceil(names.length/cols);let y=0,g='',b='',tint='',tr='';
+for(let j=0;j<rows;j++){const L=[...Array(cols)].map((_,c)=>names[c*rows+j]).filter(Boolean),all=L.flatMap(n=>o[n]),hi=fix?fix:Math.ceil(Math.max(.35,...all)*10+1)/10,lo=fix?-fix:Math.floor(Math.min(-.15,...all)*10-1)/10,H=(hi-lo)*mv;
+for(let v=Math.round(lo*10);v<=Math.round(hi*10);v++){const l=`M0 ${(y+(hi-v/10)*mv).toFixed(1)}H${W}`;v%5?g+=l:b+=l}
+L.forEach((n,c)=>{const X=c*W/cols,on=hl.includes(n);if(on)tint+=e('rect',{class:'hl',x:X+1,y:(y+1).toFixed(1),width:W/cols-2,height:(H-2).toFixed(1),rx:4});
+tr+=e('path',{class:'tr',d:'M'+o[n].map((v,i)=>`${(X+i*4*k).toFixed(1)} ${(y+(hi-v)*mv).toFixed(1)}`).join('L')})+e('text',{class:on?'on':'',x:X+5,y:(y+13).toFixed(1)},n)});
+y+=H;if(j<rows-1)tr+=`<path class="sp" d="M0 ${y.toFixed(1)}H${W}"/>`}
+for(let i=0;i*mm<=W;i++){const l=`M${(i*mm).toFixed(1)} 0V${y.toFixed(1)}`;i%5?g+=l:b+=l}
+for(let c=1;c<cols;c++)tr+=`<path class="sp" d="M${c*W/cols} 0V${y.toFixed(1)}"/>`;
+return`<svg viewBox="0 0 ${W} ${y.toFixed(1)}" aria-hidden="true"><path class="g1" d="${g}"/><path class="g2" d="${b}"/>${tint}${tr}</svg>`};
+
+// broad beats of a left bundle branch block, also used for right ventricular pacing, escape and ectopic beats
+const lb=(t,m,g)=>[t,m,g],LB=(ax,T=.28)=>[[0,0,0],lb(46,.7,ax),lb(76,.56,ax),lb(106,.8,ax),lb(150,.08,ax+180),lb(230,.09,ax+180),lb(330,T,ax+180),[430,0,0]];
+const LV={V1:[[0,0],[16,.08],[80,-1.1],[146,.12],[220,.16],[330,.42],[430,0]],V2:[[0,0],[16,.1],[80,-1.4],[146,.16],[220,.2],[330,.5],[430,0]],V3:[[0,0],[18,.14],[82,-1.1],[146,.12],[220,.16],[330,.4],[430,0]],V4:[[0,0],[40,.45],[96,-.5],[146,.04],[220,.04],[330,.12],[430,0]],V5:[[0,0],[46,.62],[74,.5],[104,.72],[150,-.06],[230,-.08],[330,-.24],[430,0]],V6:[[0,0],[46,.75],[74,.6],[104,.85],[150,-.08],[230,-.1],[330,-.3],[430,0]]};
+const PM={...LV,V4:LV.V3,V5:[[0,0],[24,.12],[90,-.7],[150,.06],[230,.08],[330,.26],[430,0]],V6:[[0,0],[30,.2],[92,-.45],[150,.04],[230,.05],[330,.18],[430,0]]};
+const spike=v=>[[-10,0],[-7,.6],[-3,0],...v],sx=(ax)=>[[-10,0,0],[-7,.6,60],[-3,0,0],...LB(ax)],map=(o,f)=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,f(v)]));
+const wide=(z)=>[[0,0],[75,z],[150,z*.1],[230,-z*.18],[330,0]],WF=ax=>[[0,0,0],[75,.9,ax],[150,.09,ax],[230,.16,ax+180],[330,0,0]];
+const tw=(q)=>[[0,0],[75,q],[160,-q*.25],[230,0]],PH={I:.2,II:1.3,V1:-.7,V2:-.2,V3:.2,V4:.6,V5:1,V6:1.4};
+const scoop=(q,r,s,m)=>[[0,0],[14,q],[40,r],[64,s],[90,-.02*m],[110,-.05*m],[210,-.2*m],[310,.04*m],[350,0]];
+const per=(q,r,s,m)=>[[0,0],[14,q],[40,r],[66,s],[90,.13*m],[150,.13*m],[290,.36*m],[390,0]];
+const cove=m=>[[0,0],[18,.12],[44,-.3],[84,.32*m],[190,.16*m],[300,-.2*m],[390,0]];
+const inf=(m)=>({F:{q:[.12,-70],r:[.7,45],s:[.05,-60],st:[.24*m,105],t:[.42*m,100]}});
+const Pn={
+normal:{},brady:{rr:1333,qt:440,D:2000,s:300},
+af:{D:2000,p0:1,f:'fib',r:[-500,260,820,1250]},flutter:{D:2000,p0:1,f:'flutter',qt:340,s:360,F:{t:[.1,45]}},
+avnrt:{rr:340,s:120,qt:285,w:150,qd:90,p0:1,F:{x:[[0,0,0],[14,.08,200],[40,.8,50],[66,.1,-60],[88,0,0],[108,.16,-90],[132,0,0],[215,.17,45],[285,0,0]]},V:{V1:[[0,0],[16,.18],[48,-.7],[86,0],[106,.16],[130,0],[215,.05],[285,0]]}},
+wpw:{pr:100,qd:130,qt:390,F:{x:[[0,0,0],[45,.26,-45],[82,.85,5],[108,.08,-120],[130,0,0],[220,.02,170],[320,.18,150],[390,0,0]]},V:{V1:[[0,0],[45,.22],[82,.75],[108,-.15],[130,0],[230,-.03],[320,-.18],[390,0]],V2:[[0,0],[45,.3],[82,1.15],[108,-.25],[130,0],[230,-.02],[320,-.12],[390,0]],V3:[[0,0],[45,.3],[82,1.2],[108,-.25],[130,0],[230,0],[320,.1],[390,0]],V4:[[0,0],[45,.28],[82,1.2],[108,-.15],[130,0],[230,0],[320,.1],[390,0]],V5:[[0,0],[45,.24],[82,1],[108,-.1],[130,0],[230,0],[320,-.08],[390,0]],V6:[[0,0],[45,.2],[82,.8],[108,-.06],[130,0],[230,0],[320,-.1],[390,0]]}},
+av1:{pr:280,s:420,D:2000},wenckebach:{D:2000,o:1600,P:[80,880,1680,2480,3280],r:[260,1140,2000,3460]},mobitz2:{D:2000,o:800,P:[80,880,1680,2480,3280],r:[240,1040,2640,3440]},
+av3:{D:2000,o:300,P:[60,760,1460,2160,2860],r:[500,2000,3500],F:{x:LB(-20)},V:LV,np:1},
+pvc:{D:2000,r:[260,{at:860,np:1,F:{x:LB(80)},V:LV},1860]},
+vt:{rr:330,s:30,p0:1,F:{x:WF(-140)},V:map({V1:-.8,V2:-1,V3:-1,V4:-.9,V5:-.7,V6:-.6},wide)},
+torsades:{D:2000,o:200,p0:1,r:[{at:330,qt:560,w:230},...[...Array(7)].map((_,i)=>({at:760+i*230,F:{x:[[0,0,0],[75,1,30],[160,.25,210],[230,0,0]]},V:Object.fromEntries(CH.map(n=>[n,tw(1)])),z:n=>Math.sin((i+.7)*.62+PH[n])*(n==='I'?.55:.95)}))]},
+pacing:{p0:1,rr:860,F:{x:sx(-65)},V:map(PM,spike)},
+rbbb:{qd:135,qt:410,F:{x:[[0,0,0],[12,.08,200],[40,.85,45],[74,.2,-60],[100,.34,180],[135,0,0],[240,0,0],[330,.26,40],[410,0,0]]},V:{V1:[[0,0],[18,.2],[44,-.35],[88,.75],[135,-.04],[240,-.05],[330,-.25],[410,0]],V2:[[0,0],[18,.3],[48,-.45],[90,.65],[135,-.04],[240,-.05],[330,-.22],[410,0]],V3:[[0,0],[24,.55],[56,-.4],[92,.25],[135,-.02],[240,-.02],[330,-.08],[410,0]],V4:[[0,0],[12,-.04],[38,1.1],[80,-.35],[135,0],[240,0],[330,.3],[410,0]],V5:[[0,0],[12,-.07],[38,1.05],[80,-.34],[135,0],[240,0],[330,.3],[410,0]],V6:[[0,0],[12,-.06],[38,.9],[80,-.32],[135,0],[240,0],[330,.25],[410,0]]}},
+lbbb:{qd:150,qt:430,F:{x:LB(-10)},V:LV},
+brugada:{V:{V1:cove(1),V2:cove(1.15),V3:[0,.6,-.6,.1,.3]}},'long-qt':{rr:1100,qt:560,w:230,D:2000},
+'old-mi':{F:{x:[[0,0,0],[34,.42,-75],[70,.5,15],[98,0,0],[210,0,0],[312,.3,-60],[380,0,0]]}},
+ischaemia:{F:{st:[.15,-135],t:[.1,45]},V:{V1:[0,.2,-.8,.05,.08],V2:[0,.35,-1.1,0,.25],V3:[0,.65,-.7,-.08,.15],V4:[-.04,1.15,-.35,-.18,.08],V5:[-.08,1.1,-.12,-.2,.06],V6:[-.08,.85,-.04,-.16,.06]}},
+pericarditis:{pd:1,F:{x:[[0,0,0],[14,.05,200],[40,.8,50],[66,.08,-60],[90,.13,48],[150,.13,48],[290,.33,46],[390,0,0]]},V:{V1:[[0,0],[18,.2],[52,-.7],[90,-.05],[150,-.05],[290,-.04],[390,0]],V2:per(0,.4,-.9,1),V3:per(0,.7,-.5,1.05),V4:per(-.04,1.1,-.2,1.05),V5:per(-.05,1.05,-.05,1),V6:per(-.05,.85,-.02,.9)}},
+pe:{rr:570,s:220,qt:330,w:150,F:{x:[[0,0,0],[18,.3,-55],[46,.6,70],[72,.38,175],[92,0,0],[180,0,0],[270,.24,-15],[330,0,0]]},V:{V1:[0,.3,-.6,-.03,-.22],V2:[0,.4,-.8,-.03,-.28],V3:[0,.6,-.7,-.02,-.24],V4:[0,.8,-.6,0,-.14],V5:[-.03,.8,-.45,0,.12],V6:[-.04,.7,-.38,0,.16]}},
+hyperk:{pr:210,qd:125,qt:370,w:120,s:300,flatP:1,F:{p:[.04,50],q:[.05,200],r:[.75,50],s:[.3,-120],t:[.62,60]},V:{V1:[0,.2,-.7,0,.3],V2:[0,.35,-1,.02,1],V3:[0,.6,-.8,.02,1.1],V4:[-.03,.9,-.5,0,1],V5:[-.05,.9,-.35,0,.7],V6:[-.05,.75,-.25,0,.5]}},
+hypok:{qt:390,D:1400,u:.22,F:{st:[.08,-130],t:[.05,45]},V:{V1:[0,.2,-.8,-.02,.02],V2:[0,.35,-1.1,-.05,.05],V3:[0,.65,-.7,-.07,.05],V4:[-.04,1.15,-.35,-.09,.04],V5:[-.08,1.1,-.12,-.09,.04],V6:[-.08,.85,-.04,-.07,.04]}},
+hypoca:{qt:500,w:150},hyperca:{qt:290,w:165},
+digitalis:{pr:200,F:{x:[[0,0,0],[14,.08,200],[40,.8,50],[64,.12,-70],[90,.02,-130],[110,.05,-130],[210,.2,-130],[310,.04,50],[350,0,0]]},V:{V4:scoop(-.04,1.15,-.35,.7),V5:scoop(-.08,1.1,-.12,1),V6:scoop(-.08,.85,-.04,1)}}};
+Pn.av3.F.p=[.12,50];
+const anterior={F:{r:[.7,30],st:[.1,-30],t:[.2,-10]},V:{V1:[0,.12,-.7,.16,.35],V2:[0,.25,-.8,.34,.75],V3:[0,.4,-.45,.4,.85],V4:[-.05,.7,-.15,.32,.7],V5:[-.06,.9,-.05,.12,.4],V6:[-.08,.85,-.04,.04,.28]}},
+inferior={...inf(1),V:{V1:[0,.2,-.8,.02,.05],V2:[0,.4,-1,-.07,.15],V3:[0,.65,-.7,-.05,.25]}},
+lateral={F:{r:[.7,30],st:[.18,-30],t:[.32,-22]},V:{V1:[0,.2,-.8,-.05,0],V2:[0,.4,-1,-.08,.15],V3:[0,.65,-.7,-.04,.25],V5:[-.1,.95,-.04,.2,.45],V6:[-.1,.75,0,.22,.45]}},
+posterior={V:{V1:[0,.55,-.35,-.14,.2],V2:[0,.9,-.4,-.22,.45],V3:[0,.95,-.4,-.18,.42]}};
+// name: [leads to look at, German, English, drawing]
+const I={
+normal:['','R wächst von V1 bis V5, S wird kleiner. aVR ist negativ.','R grows from V1 to V5, S shrinks. aVR is negative.'],
+brady:['II','Sieht in allen Ableitungen normal aus, nur langsam. P am besten in II.','Looks normal in every lead, just slow. P is clearest in II.'],
+af:['II V1','Flimmerwellen sieht man am besten in V1. Unregelmäßig ist es überall.','Fibrillation waves show best in V1. The rhythm is irregular everywhere.'],
+flutter:['II III aVF V1','★ Negative Sägezähne in II, III, aVF. In V1 positiv, sie ähneln dort P-Wellen.','★ Negative saw-teeth in II, III, aVF. Upright in V1, where they look like P waves.'],
+avnrt:['II III aVF V1','★ Pseudo-r′ in V1 und Pseudo-S in II, III, aVF: Das ist das rückläufige P.','★ Pseudo r′ in V1 and pseudo S in II, III, aVF: this is the retrograde P.'],
+wpw:['III aVF V1 V2','Typ A (linke Bahn): Delta in V1 bis V6 positiv, hohes R in V1. ★ Negatives Delta in III und aVF täuscht einen Infarkt vor.','Type A (left pathway): delta upright in V1 to V6, tall R in V1. ★ Negative delta in III and aVF mimics an infarct.'],
+av1:['II V1','PQ ist in jeder Ableitung gleich lang. In II messen.','PR is equally long in every lead. Measure it in II.'],
+wenckebach:['II V1','Dieselbe Pause erscheint in allen Ableitungen. P in II und V1 suchen.','The same pause shows in every lead. Look for P in II and V1.'],
+mobitz2:['II V1','Dieselbe Pause erscheint in allen Ableitungen. P in II und V1 suchen.','The same pause shows in every lead. Look for P in II and V1.'],
+av3:['II V1','Hier breiter Ersatzrhythmus. P läuft in jeder Ableitung unabhängig weiter.','Broad escape rhythm here. P marches on independently in every lead.'],
+pvc:['V1 II','Hier linksschenkelblockartig, Achse nach unten: Ursprung meist im rechten Ausflusstrakt.','Left bundle branch pattern with an inferior axis here: usually from the right outflow tract.'],
+vt:['aVR V1 V2 V3 V4 V5 V6','★ aVR positiv mit I und aVF negativ, V1 bis V6 alle gleich gerichtet: Das spricht für VT.','★ aVR upright with I and aVF negative, V1 to V6 all pointing the same way: this favours VT.'],
+torsades:['II V1','Die Drehung ist nicht in jeder Ableitung gleich gut zu sehen: mehrere ansehen.','The twisting is not equally clear in every lead: look at several.'],
+pacing:['II III aVF V1','Reiz in der rechten Kammerspitze: V1 negativ wie beim Linksschenkelblock, II, III und aVF negativ.','Paced from the right ventricular apex: V1 negative as in left bundle branch block, II, III and aVF negative.'],
+rbbb:['V1 V2 I aVL V5 V6','★ rsR′ und negatives T in V1 bis V3. Breites S in I, aVL, V5, V6.','★ rsR′ and negative T in V1 to V3. Broad S in I, aVL, V5, V6.'],
+lbbb:['I aVL V5 V6 V1','★ Breites gekerbtes R in I, aVL, V5, V6, dort kein Q. Tiefes S in V1 bis V3, die leichte ST-Hebung dort gehört dazu.','★ Broad notched R in I, aVL, V5, V6 without Q. Deep S in V1 to V3, where slight ST elevation is expected.'],
+stemi:[0,[['anterior','Vorderwand','Anterior','V1 V2 V3 V4','★ Hebung in V1 bis V4: Ramus interventricularis anterior (RIVA). Bei Hebung in I und aVL auch Senkung in III und aVF.','★ Elevation in V1 to V4: left anterior descending artery (LAD). With elevation in I and aVL also depression in III and aVF.',anterior],
+['inferior','Hinterwand','Inferior','II III aVF','★ Hebung in II, III, aVF, Senkung in aVL. III höher als II: rechte Koronararterie. Dann V4R schreiben.','★ Elevation in II, III, aVF, depression in aVL. III higher than II: right coronary artery. Then record V4R.',inferior],
+['lateral','Seitenwand','Lateral','I aVL V5 V6','★ Hebung in I, aVL, V5, V6, Senkung in III und aVF: Äste von RIVA oder Ramus circumflexus.','★ Elevation in I, aVL, V5, V6, depression in III and aVF: branches of the LAD or circumflex artery.',lateral],
+['posterior','Streng posterior','Posterior','V1 V2 V3','★ Keine Hebung im Standard-EKG: Senkung mit hohem R in V1 bis V3. V7 bis V9 schreiben, dort ist die Hebung.','★ No elevation in the standard ECG: depression with tall R in V1 to V3. Record V7 to V9, where the elevation is.',posterior]]],
+'old-mi':['II III aVF','Hier alter Hinterwandinfarkt: Q und negatives T in II, III, aVF. Das Q zeigt, welche Wand vernarbt ist.','Old inferior infarct here: Q and negative T in II, III, aVF. The Q shows which wall is scarred.'],
+ischaemia:['I II V4 V5 V6 aVR','Senkung in I, II, V4 bis V6. ★ Hebung in aVR dazu: an den Hauptstamm denken.','Depression in I, II, V4 to V6. ★ With elevation in aVR: think of the left main artery.'],
+pericarditis:['I II aVF V3 V4 V5 V6 aVR','★ Hebung in fast allen Ableitungen, keinem Gefäß zuzuordnen. In aVR (und V1) umgekehrt.','★ Elevation in almost all leads, matching no single artery. Reversed in aVR (and V1).'],
+brugada:['V1 V2','★ Nur rechts präkordial: V1 bis V3. Der Rest ist normal.','★ Right chest leads only: V1 to V3. The rest is normal.'],
+pe:['I III V1 V2 V3 V4','S in I, Q und negatives T in III. ★ Negatives T zugleich in III und V1 bis V4 ist am spezifischsten.','S in I, Q and negative T in III. ★ Negative T in III and V1 to V4 together is most specific.'],
+hyperk:['V2 V3 V4 II','★ Spitze T-Wellen am deutlichsten in V2 bis V4, auch in II und III.','★ Peaked T waves are clearest in V2 to V4, also in II and III.'],
+hypok:['V2 V3','★ U-Welle am besten in V2 und V3. ST-Senkung in vielen Ableitungen.','★ U wave best in V2 and V3. ST depression in many leads.'],
+hypoca:['II V5','QT in II oder V5 messen. Das T selbst ist normal.','Measure QT in II or V5. The T wave itself is normal.'],
+hyperca:['II V5','QT in II oder V5 messen. T beginnt fast direkt nach dem QRS.','Measure QT in II or V5. T starts almost directly after the QRS.'],
+'long-qt':['II V5','QT in II oder V5 messen, dort ist das T-Ende am klarsten.','Measure QT in II or V5, where the end of T is clearest.'],
+digitalis:['I II V5 V6','Muldenförmige Senkung vor allem in V4 bis V6, I und II.','Scooped depression mainly in V4 to V6, I and II.']};
+const NO={vf:['Kreislaufstillstand: nicht auf 12 Ableitungen warten, sofort defibrillieren.','Cardiac arrest: do not wait for 12 leads, defibrillate at once.'],asystole:['Nulllinie in einer zweiten Ableitung bestätigen, Elektroden und Verstärkung prüfen. Reanimation dabei nicht unterbrechen.','Confirm the flat line in a second lead, check electrodes and gain. Do not stop resuscitation for it.']};
+const star=s=>s.replace(/★/g,'<i class="ex" role="img" aria-label="★">★</i>');
+const css=document.createElement('style');css.textContent=`
+.l12{margin-top:16px}.l12 h2,.l12 h3{margin:0 0 6px;font-size:18px;font-weight:600;line-height:1.3}.l12 .pn{border:.5px solid var(--border-strong);border-radius:8px;overflow:hidden}
+.l12 svg{display:block;width:100%;height:auto}.l12 p{margin:0 0 8px;font-size:15px;line-height:1.4}.l12 .ex{font-style:normal;color:light-dark(#854f0b,#fac775)}
+.l12 .g1,.l12 .g2{fill:none;stroke:#e24b4a;stroke-opacity:.16;stroke-width:.6}.l12 .g2{stroke-opacity:.38;stroke-width:.7}.l12 .sp{fill:none;stroke:var(--border-strong);stroke-width:1}
+.l12 .tr{fill:none;stroke:var(--text-primary);stroke-width:1.4;stroke-linejoin:round}.l12 .pn text{fill:var(--text-secondary);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.l12 .hl{fill:#1d9e75;fill-opacity:.17;stroke:#1d9e75;stroke-width:1.2}.l12 .pn text.on{fill:light-dark(#085041,#9fe1cb)}
+.l12 .kn{margin:6px 0 0;font-size:13px;color:var(--text-secondary)}.l12 .sw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.l12 .sw button{min-height:44px;padding:0 12px;font-size:15px}.l12 .sw button[aria-pressed=true]{background:var(--text-primary);color:var(--bg);border-color:transparent}
+.b12{margin-top:8px}
+.cab{max-width:330px;margin:0 auto}.cab text{font:600 13px Barlow,"Segoe UI",Roboto,sans-serif;fill:var(--text-primary)}.cab .dg{font-weight:400;font-size:11px;fill:var(--text-secondary)}.cab .sn{font-size:12px}
+.cab .ax{stroke:var(--border-stronger);stroke-width:1}.cab .ax.m{stroke-dasharray:3 4}.cab .sc{stroke:var(--bg);stroke-width:2;opacity:.5}.cab .sc.on{opacity:1}
+.cab .iso{stroke:#d08700;stroke-width:3}.cab .vec{stroke:var(--red);stroke-width:4;stroke-linecap:round}.cab .kb{fill:var(--red);cursor:grab;touch-action:none}.cab .kh{fill:transparent;cursor:grab;touch-action:none}
+.l12 output{display:block;margin:4px 0;text-align:center;font-size:18px;font-weight:600;line-height:1.3}.l12 output small{display:block;font-size:14px;font-weight:400;color:var(--text-secondary)}.l12 input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--red)}
+.test .l12 p,.test .l12 .hl,.test .l12 .sw,.test .l12.axw{display:none}.test .l12 .pn text.on{fill:var(--text-secondary)}`;document.head.append(css);
+const watch=(box,draw)=>{let w=box.clientWidth;draw();new ResizeObserver(()=>{if(box.clientWidth&&box.clientWidth!==w){w=box.clientWidth;draw()}}).observe(box)};
+const T={h:['All 12 leads','Alle 12 Ableitungen'],k:['Green: look here first. Same scale in every lead: 1 small box = 40 ms and 0.1 mV. Teaching drawing.','Grün: hier zuerst hinsehen. Überall gleicher Maßstab: 1 kleines Kästchen = 40 ms und 0,1 mV. Lehrzeichnung.'],b:['Show in 12 leads','In 12 Ableitungen zeigen']};
+const leads=(id,host,de,head=1)=>{const x=I[id],root=document.createElement('div');root.className='l12';
+if(NO[id]){root.innerHTML=`<p>${NO[id][de?0:1]}</p>`;host.append(root);return}if(!x)return;
+const VAR=x[0]===0?x[1]:0;let v=0;root.innerHTML=(head?`<h2>${T.h[de]}</h2>`:'')+(VAR?`<div class="sw">${VAR.map((a,j)=>`<button type="button" data-j="${j}">${a[de?1:2]}</button>`).join('')}</div>`:'')+`<p></p><div class="pn" role="img"></div><p class="kn">${T.k[de]}</p>`;host.append(root);
+const pn=root.querySelector('.pn'),draw=()=>{const a=VAR?VAR[v]:0,hl=(a?a[3]:x[0]).split(' '),tx=a?a[de?4:5]:x[de?1:2];root.querySelector('p').innerHTML=star(tx);pn.setAttribute('aria-label',T.h[de]);root.querySelectorAll('.sw button').forEach((b,j)=>b.setAttribute('aria-pressed',j===v));pn.innerHTML=sheet(a?a[6]:Pn[id],[...LIMB,...CH],2,Math.max(pn.clientWidth,280),hl)};
+root.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{v=+b.dataset.j;draw()});watch(pn,draw)};
+const btn=(id,host,de,name)=>{if(!I[id])return;const b=document.createElement('button');b.type='button';b.className='b12';b.textContent=T.b[de]+(name?': '+name:'');b.onclick=()=>{const d=document.createElement('div');b.replaceWith(d);leads(id,d,de,0)};host.append(b)};
+
+// Cabrera circle: the axis can be turned, the six limb leads follow
+const TY=[['rechts','Überdrehter Rechtstyp','Marked right axis',120,180,'#d4537e'],['rechtstyp','Rechtstyp','Rechtstyp (right axis)',90,120,'#7f77dd'],['steiltyp','Steiltyp','Steiltyp (vertical axis)',60,90,'#378add'],['indifferenz','Indifferenztyp','Indifferenztyp (normal axis)',30,60,'#1d9e75'],['linkstyp','Linkstyp','Linkstyp (horizontal axis)',-30,30,'#97c459'],['ueberdreht','Überdrehter Linkstyp','Überdrehter Linkstyp (left axis)',-90,-30,'#ef9f27'],['nw','Extreme Achse','Extreme axis',-180,-90,'#888780']];
+const ST={rechtstyp:105,steiltyp:75,indifferenz:45,linkstyp:0,ueberdreht:-60,lagetyp:45},CAB=[['aVL',-30],['I',0],['−aVR',30],['II',60],['aVF',90],['III',120]];
+const type=a=>a>120?TY[0]:a>90?TY[1]:a>60?TY[2]:a>=30?TY[3]:a>=-30?TY[4]:a>=-90?TY[5]:TY[6];
+const sg=(a,g)=>{const c=Math.cos((a-g)*R);return Math.abs(c)<.06?'±':c>0?'+':'−'};
+const axis=(id,host,de)=>{const root=document.createElement('div'),own=id==='lagetyp';root.className='l12 axw';let a=ST[id]??45;const c=170,r=104,pt=(g,q)=>[(c+q*Math.cos(g*R)).toFixed(1),(c+q*Math.sin(g*R)).toFixed(1)],arc=(p,q)=>{const[r1,r2]=[r+4,r+24],A=pt(p,r1),B=pt(q,r1),C=pt(q,r2),D=pt(p,r2);return`M${A}A${r1} ${r1} 0 0 1 ${B}L${C}A${r2} ${r2} 0 0 0 ${D}Z`};
+root.innerHTML=`<h2>${de?'Cabrera-Kreis':'Cabrera circle'}</h2><p>${de?'Zieh den roten Pfeil: Er ist die Herzachse. Die sechs Ableitungen darunter drehen sich mit.':'Drag the red arrow: it is the heart axis. The six leads below follow it.'}</p>
+<div class="cab"><svg viewBox="30 38 316 308" role="img" aria-label="${de?'Cabrera-Kreis mit den Lagetypen':'Cabrera circle with the axis types'}">${TY.map(t=>`<path class="sc" data-t="${t[0]}" fill="${t[5]}" d="${arc(t[3],t[4])}"/>`).join('')}${CAB.map(([n,g])=>{const p=pt(g,r),m=pt(g+180,r),l=pt(g,r+46);return`<line class="ax" x1="${c}" y1="${c}" x2="${p[0]}" y2="${p[1]}"/><line class="ax m" x1="${c}" y1="${c}" x2="${m[0]}" y2="${m[1]}"/><text x="${l[0]}" y="${l[1]}" text-anchor="middle" dominant-baseline="central">${n}<tspan class="dg" x="${l[0]}" dy="13">${(g>0?'+':g<0?'−':'')+Math.abs(g)}°</tspan></text>`}).join('')}
+<line class="iso"/><line class="vec" x1="${c}" y1="${c}"/><circle class="kb" r="10"/><circle class="kh" r="26"/></svg></div>
+<output aria-live="off"></output><div class="pn"></div><input type="range" min="-179" max="180" step="1" aria-label="${de?'Herzachse in Grad':'Heart axis in degrees'}">
+<div class="sw">${TY.filter(t=>ST[t[0]]!==undefined).map(t=>`<button type="button" data-a="${ST[t[0]]}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
+<p class="kn">${de?'Reihenfolge nach Cabrera: aVL, I, −aVR, II, aVF, III. Orange: Senkrechte zur Achse. Die Ableitung, die dort liegt, ist gleich weit positiv wie negativ. Lehrzeichnung.':'Cabrera order: aVL, I, −aVR, II, aVF, III. Orange: at right angles to the axis. The lead lying there is as much positive as negative. Teaching drawing.'}</p>${own?'':`<p><a href="#lagetyp">${de?'So bestimmst du den Lagetyp':'How to find the axis type'}</a></p>`}`;
+host.append(root);const $=s=>root.querySelector(s),pn=$('.pn'),rg=$('input'),svg=$('.cab svg');
+const draw=()=>{const t=type(a),p=pt(a,r-10),i1=pt(a+90,r),i2=pt(a-90,r),S=(s,o)=>Object.entries(o).forEach(([k,v])=>$(s).setAttribute(k,v));S('.vec',{x2:p[0],y2:p[1]});S('.kb',{cx:p[0],cy:p[1]});S('.kh',{cx:p[0],cy:p[1]});S('.iso',{x1:i1[0],y1:i1[1],x2:i2[0],y2:i2[1]});rg.value=a;
+root.querySelectorAll('.sc').forEach(e=>e.classList.toggle('on',e.dataset.t===t[0]));root.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t[0]));
+const L=[['I',0],['II',60],['III',120],['aVL',-30],['aVF',90],['aVR',-150]].map(([n,g])=>n+' '+sg(a,g)).join(' · ');$('output').innerHTML=`${a>0?'+':a<0?'−':''}${Math.abs(a)}° · ${t[de?1:2]}<small>${L}</small>`;
+pn.innerHTML=sheet({limb:1,D:900,s:240,rr:900,F:{p:[.1,50],q:[.12,a+90],r:[.75,a],s:[.12,a-90],t:[.2,a*.6+12]}},['aVL','II','I','aVF','−aVR','III'],3,Math.max(pn.clientWidth,280),[],.85)};
+rg.oninput=()=>{a=+rg.value;draw()};root.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{a=+b.dataset.a;draw()});
+let on=0;const mv=e=>{if(!on)return;const q=svg.getBoundingClientRect();a=Math.round(Math.atan2(38+(e.clientY-q.top)/q.height*308-c,30+(e.clientX-q.left)/q.width*316-c)/R);if(a===-180)a=180;draw()};
+['.kh','.kb'].forEach(s=>$(s).addEventListener('pointerdown',e=>{on=1;$(s).setPointerCapture?.(e.pointerId);e.preventDefault()}));svg.addEventListener('pointermove',mv);['pointerup','pointercancel'].forEach(k=>svg.addEventListener(k,()=>on=0));watch(pn,draw)};
+window.ecg12={show:(id,host,de)=>ST[id]!==undefined?axis(id,host,de?1:0):leads(id,host,de?1:0),btn:(id,host,de,name)=>ST[id]!==undefined?null:btn(id,host,de?1:0,name),make,Pn,I};
+})();
