@@ -10,7 +10,7 @@ navigator.serviceWorker.register('sw.js').then(ask);addEventListener('online',as
 // Voice search, German and English. A browser listens in one language at a time, so every guess of the first try is compared
 // with the German and the English names of all cards by sound; only if nothing fits does it listen once more in the other language.
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition,V=window.akVoice,root=document.documentElement,L2=(d,e)=>root.lang==='en'?e:d;
-if(SR&&V){
+if(V){
 const MIC='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M9 21h6"/></svg>';
 document.head.insertAdjacentHTML('beforeend',`<style>#mic{flex:none;display:grid;place-items:center;border-radius:12px;background:none;color:var(--text-primary)}.test #mic{display:none}
 #vd{width:min(360px,calc(100vw - 32px));padding:22px 18px 16px;border:0;border-radius:16px;background:var(--bg,#fff);color:var(--text-primary,#111);text-align:center;font:inherit}#vd::backdrop{background:#0009}
@@ -38,7 +38,7 @@ const ready=()=>new Promise(r=>{const f=()=>document.body.classList.contains('wa
 let rec=null,run=0;const other=l=>l==='de-DE'?'en-US':'de-DE';let first=root.lang==='en'?'en-US':'de-DE';
 const idle=(a,b)=>{d.classList.remove('on');vm.textContent=a;vh.textContent=b||''};
 const stop=()=>{run++;try{rec?.abort()}catch{}rec=null};
-const listen=(lang,second)=>{stop();const me=run,r=rec=new SR();let G=[],err='';r.lang=lang;r.maxAlternatives=8;r.interimResults=true;r.continuous=false;
+const listen=(lang,second)=>{stop();if(!SR)return idle(L2('Dieser Browser kann keine Sprachsuche','This browser has no voice search'),L2('Bitte die App mit Chrome öffnen','Please open the app with Chrome'));const me=run,r=rec=new SR();let G=[],err='';r.lang=lang;r.maxAlternatives=8;r.interimResults=true;r.continuous=false;
 d.classList.add('on');vm.textContent=second?(lang==='en-US'?L2('Bitte noch einmal, jetzt auf Englisch','Once more please, now in English'):L2('Bitte noch einmal, jetzt auf Deutsch','Once more please, now in German')):L2('Ich höre: Deutsch oder Englisch','Listening: German or English');if(!second)vh.textContent='';
 r.onresult=e=>{if(me!==run)return;const x=e.results[e.results.length-1];vh.textContent=x[0].transcript;G=[...x].map(a=>a.transcript.trim().replace(/[.?!]+$/,'').replace(FILL,'')).filter(Boolean)};
 r.onerror=e=>{err=e.error};

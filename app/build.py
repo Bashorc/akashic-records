@@ -23,6 +23,10 @@ if 'app.js' not in h:
 H="addEventListener('hashchange',()=>R&&show());"
 if h.count(H)==1:h=h.replace(H,H+"window.akVoice={find,mend,norm,plain,items,enOf,nav,enc};")
 else:print('Note: no hook for the voice search')
+# the script addresses carry a checksum, or the browser goes on using its old copy after an update
+for n,f in(('app.js',here/'app.js'),('med.js',out/'med.js')):
+    assert h.count(f'<script src="{n}">')==1
+    h=h.replace(f'<script src="{n}">',f'<script src="{n}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:10]}">')
 (out/'index.html').write_text(h,'utf8')
 for n in('app.js','sw.js','app.webmanifest','icon-192.png','icon-512.png','icon-mic.png'):shutil.copyfile(here/n,out/n)
 # every file the cards name has to be there
