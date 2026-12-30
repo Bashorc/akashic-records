@@ -6,3 +6,52 @@ navigator.serviceWorker.onmessage=({data:d})=>{if(d.all&&first)say((de?'Wird fü
 if(d.ok&&d.first){first=false;say(de?'Fertig. Funktioniert jetzt auch ohne Internet.':'Done. Works without internet now.')}else if(d.ok&&d.neu)say(de?'Neue Karten sind da.':'New cards are here.',1)};
 const ask=async()=>{if(Date.now()-last<6e4||!navigator.onLine)return;last=Date.now();(await navigator.serviceWorker.ready).active.postMessage('update')};
 navigator.serviceWorker.register('sw.js').then(ask);addEventListener('online',ask);document.addEventListener('visibilitychange',()=>document.hidden||ask());navigator.storage?.persist?.()}}
+
+// Voice search, German and English. A browser listens in one language at a time, so every guess of the first try is compared
+// with the German and the English names of all cards by sound; only if nothing fits does it listen once more in the other language.
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,V=window.akVoice,root=document.documentElement,L2=(d,e)=>root.lang==='en'?e:d;
+if(SR&&V){
+const MIC='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3M9 21h6"/></svg>';
+document.head.insertAdjacentHTML('beforeend',`<style>#mic{flex:none;display:grid;place-items:center;border-radius:12px;background:none;color:var(--text-primary)}.test #mic{display:none}
+#vd{width:min(360px,calc(100vw - 32px));padding:22px 18px 16px;border:0;border-radius:16px;background:var(--bg,#fff);color:var(--text-primary,#111);text-align:center;font:inherit}#vd::backdrop{background:#0009}
+#vd p{margin:0;line-height:1.4}#vm{font-size:19px;font-weight:600}#vh{min-height:1.4em;margin:6px 0 0!important;font-size:16px;color:var(--text-secondary,#555);overflow-wrap:anywhere}
+#vb{display:grid;place-items:center;width:84px;height:84px;margin:16px auto;padding:0;border:0;border-radius:50%;background:#0072bd;color:#fff}#vb svg{width:38px;height:38px}#vd.on #vb{background:#b3261e;animation:vp 1.2s ease-in-out infinite}@keyframes vp{50%{box-shadow:0 0 0 12px #b3261e33}}
+#vx{min-height:44px;padding:0 20px;border:0;background:none;color:inherit;font:inherit;font-weight:600}</style>`);
+const top=document.getElementById('top'),mic=document.createElement('button'),d=document.createElement('dialog');mic.id='mic';mic.type='button';mic.innerHTML=MIC;top.append(mic);
+d.id='vd';d.innerHTML=`<p id="vm" role="status"></p><p id="vh"></p><button id="vb" type="button">${MIC}</button><button id="vx" type="button"></button>`;document.body.append(d);
+const [vm,vh,vb,vx]=['vm','vh','vb','vx'].map(i=>document.getElementById(i));
+const label=()=>{const x=L2('Sprachsuche','Voice search');mic.setAttribute('aria-label',x);d.setAttribute('aria-label',x);vb.setAttribute('aria-label',L2('Sprechen','Speak'));vx.textContent=L2('Abbrechen','Cancel')};label();new MutationObserver(label).observe(root,{attributeFilter:['lang']});
+// how a word sounds, roughly: the same key for Zöliakie and celiac-like spellings, Kawasaki and "kawa saki"
+const key=s=>V.norm(V.plain(s).normalize('NFKC')).replace(/\([^)]*\)/g,'').replace(/[^a-z0-9]/g,'').replace(/ph/g,'f').replace(/th/g,'t').replace(/sch|sh/g,'s').replace(/[ao]e/g,'e').replace(/ck|[cq]/g,'k').replace(/y|j/g,'i').replace(/z/g,'s').replace(/w/g,'v').replace(/(.)\1+/g,'$1');
+const near=(a,b)=>{const m=Math.max(a.length,b.length);if(!m||Math.abs(a.length-b.length)>m*.4)return 0;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return 1-p[b.length]/m};
+const RANK=['sick','drug','bug','symp','sign','algo','score','lab','ecg','organ','curve','ct','xr'],rank=i=>{const k=RANK.indexOf(i.g);return k<0?6:k};let N=null;
+const names=()=>N??=V.items.map(i=>[i,[...new Set([...i.t,...[].concat(i.x?.w||[]).join(',').split(','),...V.enOf(i)].map(key).filter(k=>k.length>1))]]);
+const FILL=/^(suche?n?( nach)?|zeig(e)?( mir)?|öffne|was ist|search( for)?|show( me)?|open|what is) (ein(e|en)? |die |der |das |the |an? )?/i;
+// best card for a list of guesses: {id} when it is clear, {q} for the list of results, null when nothing fits
+const match=G=>{const S=new Map();G.forEach((g,r)=>{const k=key(g);if(!k)return;for(const [i,K] of names()){let b=0;for(const n of K){const v=n===k?1:Math.min(n.length,k.length)<5?0:near(n,k);if(v>b)b=v}b-=r*.012;if(b>(S.get(i)||0))S.set(i,b)}});
+const B=[...S].sort((a,b)=>b[1]-a[1]||rank(a[0])-rank(b[0])),[x,y]=B;
+if(x&&x[1]>=.8&&(x[1]>=.94||!y||x[1]-y[1]>=.06))return{id:x[0].id};
+for(const g of G)if(V.find(g).length)return{q:g};
+if(x&&x[1]>=.7)return{id:x[0].id};
+for(const g of G){const m=V.mend(g);if(m?.q)return{q:m.q}}return null};
+const ready=()=>new Promise(r=>{const f=()=>document.body.classList.contains('wait')?setTimeout(f,60):r();f()});
+let rec=null,run=0;const other=l=>l==='de-DE'?'en-US':'de-DE';let first=root.lang==='en'?'en-US':'de-DE';
+const idle=(a,b)=>{d.classList.remove('on');vm.textContent=a;vh.textContent=b||''};
+const stop=()=>{run++;try{rec?.abort()}catch{}rec=null};
+const listen=(lang,second)=>{stop();const me=run,r=rec=new SR();let G=[],err='';r.lang=lang;r.maxAlternatives=8;r.interimResults=true;r.continuous=false;
+d.classList.add('on');vm.textContent=second?(lang==='en-US'?L2('Bitte noch einmal, jetzt auf Englisch','Once more please, now in English'):L2('Bitte noch einmal, jetzt auf Deutsch','Once more please, now in German')):L2('Ich höre: Deutsch oder Englisch','Listening: German or English');if(!second)vh.textContent='';
+r.onresult=e=>{if(me!==run)return;const x=e.results[e.results.length-1];vh.textContent=x[0].transcript;G=[...x].map(a=>a.transcript.trim().replace(/[.?!]+$/,'').replace(FILL,'')).filter(Boolean)};
+r.onerror=e=>{err=e.error};
+r.onend=async()=>{if(me!==run)return;d.classList.remove('on');
+if(G.length){await ready();if(me!==run)return;const m=match(G);if(m){first=lang;d.close();return V.nav(m.id||'s:'+V.enc(m.q))}if(!second)return listen(other(lang),true);return idle(L2('Keine Karte gefunden','No card found'),L2('Gehört: ','Heard: ')+G[0])}
+if(/not-allowed|service-not-allowed/.test(err))return idle(L2('Zum Sprechen auf das Mikrofon tippen','Tap the microphone to speak'),L2('Falls nichts passiert: Mikrofon für diese App erlauben','If nothing happens: allow the microphone for this app'));
+if(err==='network')return idle(L2('Sprachsuche braucht Internet','Voice search needs internet'));
+if(err==='audio-capture')return idle(L2('Kein Mikrofon gefunden','No microphone found'));
+if(err==='language-not-supported'&&!second)return listen(other(lang),true);
+idle(L2('Nichts gehört','Nothing heard'),L2('Zum Wiederholen auf das Mikrofon tippen','Tap the microphone to try again'))};
+try{r.start()}catch{idle(L2('Zum Sprechen auf das Mikrofon tippen','Tap the microphone to speak'))}};
+const open=()=>{if(!d.open)d.showModal();listen(first)};
+mic.onclick=open;vb.onclick=()=>d.classList.contains('on')?rec?.stop():listen(first);vx.onclick=()=>d.close();d.onclose=stop;
+// started from the shortcut on the app icon
+if(new URLSearchParams(location.search).has('voice')){history.replaceState(history.state,'',location.pathname+location.hash);ready().then(open)}
+window.akVoice.match=match}}

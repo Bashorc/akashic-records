@@ -19,8 +19,12 @@ assert h.count('<title>')==1 and '</body>' in h
 if 'app.js' not in h:
     h=h.replace('<title>','<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1f1f1f"><meta name="robots" content="noindex,nofollow"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><title>',1)
     i=h.rindex('</body>');h=h[:i]+'<script src="app.js"></script>'+h[i:]
+# voice search in app.js needs the page's own search; without this hook it stays switched off
+H="addEventListener('hashchange',()=>R&&show());"
+if h.count(H)==1:h=h.replace(H,H+"window.akVoice={find,mend,norm,plain,items,enOf,nav,enc};")
+else:print('Note: no hook for the voice search')
 (out/'index.html').write_text(h,'utf8')
-for n in('app.js','sw.js','app.webmanifest','icon-192.png','icon-512.png'):shutil.copyfile(here/n,out/n)
+for n in('app.js','sw.js','app.webmanifest','icon-192.png','icon-512.png','icon-mic.png'):shutil.copyfile(here/n,out/n)
 # every file the cards name has to be there
 raw=(out/'topics.json').read_text('utf8')+(out/'ct.json').read_text('utf8')
 import re

@@ -480,7 +480,7 @@ const flipL=()=>{de=1-de;try{localStorage.lang=de?'de':'en'}catch{}text()};$('la
 // on a card: same place, same open sections, and a score keeps its answers
 $('lng').onclick=()=>{const q='.calc input',on=[...document.querySelectorAll(q)].map(e=>e.checked);leave();flipL();render(1);left=0;const N=document.querySelectorAll(q);if(on.includes(true)){N.forEach((e,k)=>e.checked=on[k]);N[0].dispatchEvent(new Event('change',{bubbles:true}))}$('lng').focus({preventScroll:true})};
 addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!$('sheet').open){e.preventDefault();$('find').click()}else if(e.key==='Escape'&&!$('sheet').open&&ix>0)back()});
-addEventListener('hashchange',()=>R&&show());
+addEventListener('hashchange',()=>R&&show());window.akVoice={find,mend,norm,plain,items,enOf,nav,enc};
 let d='M0 50';for(let x=20;x<2400;x+=116)d+=`H${x}q9-10 18 0h10l4 4 7-44 7 53 5-13h14q14-18 28 0`;$('beat').setAttribute('d',d+'H2400');
 // topics live in topics.json, one per line; a later line with the same id replaces an earlier one
 const esc=v=>typeof v==='string'?v.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'):Array.isArray(v)?v.map(esc):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[esc(k),esc(x)])):v;
