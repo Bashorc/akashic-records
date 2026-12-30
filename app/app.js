@@ -68,4 +68,10 @@ const open=()=>{if(!d.open)d.showModal();listen(first)};
 mic.onclick=open;vb.onclick=()=>d.classList.contains('on')?rec?.stop():listen(first);vx.onclick=()=>d.close();d.onclose=()=>{stop();noGoogle()};
 // started from the shortcut on the app icon
 if(new URLSearchParams(location.search).has('voice')){history.replaceState(history.state,'',location.pathname+location.hash);ready().then(open)}
+// text shared from another app (Android's share menu, see share_target in the manifest): opens the card it names, or else the search.
+// Browsers add quotes and the page address to a shared selection. In a longer text the longest card name in it counts
+const P=new URLSearchParams(location.search),bare=x=>(x||'').replace(/https?:\/\/\S+/g,' ').replace(/["“”„«»]/g,' ').replace(/\s+/g,' ').trim(),got=['text','title','url'].map(k=>bare(P.get(k))).find(Boolean);
+const words=x=>' '+V.norm(V.plain(x).normalize('NFKC')).replace(/[^a-z0-9]+/g,' ').trim()+' ';
+const within=x=>{const t=words(x);let id='',n=4;for(const i of V.items)for(const y of new Set([...i.t,...[].concat(i.x?.w||[]).join(',').split(','),...V.enOf(i)])){const w=words(y.replace(/\([^)]*\)/g,''));if(w.length>n+1&&t.includes(w)){id=i.id;n=w.length-1}}return id};
+if(['text','title','url'].some(k=>P.has(k))){history.replaceState(history.state,'',location.pathname+location.hash);if(got)ready().then(()=>{const q=got.replace(/^[\s.,;:!?()]+|[\s.,;:!?()]+$/g,'').slice(0,400),many=q.split(' ').length>4,m=many?null:match([q]),id=m?.id||within(q);V.nav(id||'s:'+V.enc(m?.q||(many?q.split(' ').slice(0,4).join(' '):q)))})}
 window.akVoice.match=match}}
