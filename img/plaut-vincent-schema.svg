@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 1210" font-family="Arial,Helvetica,sans-serif"><style>.h{font-size:32px;font-weight:700;fill:#1b2838}.t{font-size:28px;font-weight:700}.s{font-size:26px;fill:#1b2838}.i{font-size:26px;fill:#1b2838;font-style:italic}.m{text-anchor:middle}.e{text-anchor:end}</style><rect width="780" height="1210" fill="#fff"/>
+<text x="24" y="44" class="h">1. Blick in den Mund</text>
+<text x="24" y="82" class="s">so sieht der Arzt den Patienten</text>
+<ellipse cx="390" cy="330" rx="205" ry="212" fill="#c96f6f"/><ellipse cx="390" cy="330" rx="182" ry="190" fill="#8f2f35"/>
+<path d="M232 236Q300 150 390 150Q480 150 548 236Q520 196 470 200Q420 196 408 222Q404 268 390 270Q376 268 372 222Q360 196 310 200Q260 196 232 236Z" fill="#e79a98"/>
+<path d="M390 196Q412 206 408 246Q404 282 390 284Q376 282 372 246Q368 206 390 196Z" fill="#e79a98" stroke="#a84a4d" stroke-width="2"/>
+<path d="M250 214Q300 230 286 330Q278 400 236 420Q206 330 250 214Z" fill="#dd8583"/><path d="M530 214Q480 230 494 330Q502 400 544 420Q574 330 530 214Z" fill="#dd8583"/>
+<ellipse cx="308" cy="318" rx="34" ry="62" fill="#d9565a" stroke="#a02c32" stroke-width="2"/><ellipse cx="474" cy="318" rx="25" ry="48" fill="#e58a88" stroke="#a84a4d" stroke-width="2"/>
+<path d="M290 276Q300 258 320 268Q338 280 332 304Q326 326 306 322Q286 316 286 298Z" fill="#6b1a20"/><path d="M296 282Q304 268 318 275Q330 284 325 301Q320 315 307 313Q293 308 293 297Z" fill="#b9b79f"/>
+<path d="M262 470Q276 392 390 392Q504 392 518 470Q470 518 390 518Q310 518 262 470Z" fill="#dc7d80"/><path d="M390 402V506" stroke="#b05558" stroke-width="3"/>
+<path d="M262 190Q320 134 390 134Q460 134 518 190Q460 158 390 158Q320 158 262 190Z" fill="#fdfdf6" stroke="#c9c6b4" stroke-width="2"/>
+<text x="130" y="160" class="s e">rechts</text>
+<text x="650" y="160" class="s">links</text>
+<path d="M178 290L286 292" fill="none" stroke="#1b2838" stroke-width="2.5"/>
+<text x="172" y="272" class="t e" fill="#c0282d">Ulkus am</text>
+<text x="172" y="304" class="t e" fill="#c0282d">oberen Pol,</text>
+<text x="172" y="336" class="s e">grauer Belag</text>
+<path d="M612 316L500 318" fill="none" stroke="#1b2838" stroke-width="2.5"/>
+<text x="620" y="308" class="s">Gegenseite</text>
+<text x="620" y="340" class="s">unauffällig</text>
+<path d="M390 240L390 108L420 108" fill="none" stroke="#1b2838" stroke-width="2.5"/>
+<text x="428" y="117" class="s">Zäpfchen mittig</text>
+<text x="24" y="602" class="h">2. Abstrich unter dem Mikroskop</text>
+<circle cx="230" cy="830" r="196" fill="#f6f1fb" stroke="#44546a" stroke-width="4"/>
+<circle cx="232" cy="838" r="52" fill="#e6d6ee" stroke="#b79ac7" stroke-width="2"/><circle cx="216" cy="826" r="17" fill="#8a5aa3"/><circle cx="246" cy="832" r="17" fill="#8a5aa3"/><circle cx="230" cy="858" r="16" fill="#8a5aa3"/>
+<path transform="translate(150 735) rotate(-25)" d="M-44 0Q0 -13 44 0Q0 13 -44 0Z" fill="#7b2d8b"/>
+<path transform="translate(300 700) rotate(30)" d="M-44 0Q0 -13 44 0Q0 13 -44 0Z" fill="#7b2d8b"/>
+<path transform="translate(120 860) rotate(70)" d="M-44 0Q0 -13 44 0Q0 13 -44 0Z" fill="#7b2d8b"/>
+<path transform="translate(330 900) rotate(-50)" d="M-44 0Q0 -13 44 0Q0 13 -44 0Z" fill="#7b2d8b"/>
+<path transform="translate(190 965) rotate(10)" d="M-44 0Q0 -13 44 0Q0 13 -44 0Z" fill="#7b2d8b"/>
+<path transform="translate(250 745) rotate(85)" d="M-44 0Q0 -13 44 0Q0 13 -44 0Z" fill="#7b2d8b"/>
+<path transform="translate(345 780) rotate(15)" d="M-44 0Q0 -13 44 0Q0 13 -44 0Z" fill="#7b2d8b"/>
+<path transform="translate(215 690) rotate(8)" d="M-56 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0" fill="none" stroke="#b85c00" stroke-width="4" stroke-linecap="round"/>
+<path transform="translate(330 835) rotate(70)" d="M-56 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0" fill="none" stroke="#b85c00" stroke-width="4" stroke-linecap="round"/>
+<path transform="translate(140 800) rotate(-55)" d="M-56 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0" fill="none" stroke="#b85c00" stroke-width="4" stroke-linecap="round"/>
+<path transform="translate(270 945) rotate(-20)" d="M-56 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0" fill="none" stroke="#b85c00" stroke-width="4" stroke-linecap="round"/>
+<path transform="translate(120 930) rotate(35)" d="M-56 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0" fill="none" stroke="#b85c00" stroke-width="4" stroke-linecap="round"/>
+<path transform="translate(165 900) rotate(-75)" d="M-56 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0q4 14 8 0q4 -14 8 0" fill="none" stroke="#b85c00" stroke-width="4" stroke-linecap="round"/>
+<path d="M388 782L452 742" fill="none" stroke="#1b2838" stroke-width="2.5"/>
+<text x="458" y="722" class="t" fill="#7b2d8b" textLength="312" lengthAdjust="spacingAndGlyphs">Spindelförmige Stäbchen</text>
+<text x="460" y="756" class="i">Fusobacterium nucleatum</text>
+<path d="M338 850L452 850" fill="none" stroke="#1b2838" stroke-width="2.5"/>
+<text x="460" y="848" class="t" fill="#b85c00" textLength="312" lengthAdjust="spacingAndGlyphs">Schraubenförmige Bakterien</text>
+<text x="460" y="882" class="i">Treponema vincentii</text>
+<path d="M282 846L320 985L452 985" fill="none" stroke="#1b2838" stroke-width="2.5"/>
+<text x="460" y="994" class="s">Leukozyt</text>
+<text x="24" y="1100" class="s">Beide zusammen im Abstrich stützen die Diagnose.</text>
+<text x="24" y="1140" class="s">Die normale Kultur wächst meist nicht an.</text>
+</svg>
