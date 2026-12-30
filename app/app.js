@@ -45,7 +45,7 @@ let rec=null,run=0;const other=l=>l==='de-DE'?'en-US':'de-DE';let first=root.lan
 const idle=(a,b)=>{d.classList.remove('on');vm.textContent=a;vh.textContent=b||''};
 // Google: a button as soon as the first try found no card, opened by itself after the second
 // On Android it goes to the Google app like the button on the cards. Chrome may refuse that without a tap: if the app is still in front then, Google opens the normal way
-const web=q=>'https://www.google.com/search?q='+encodeURIComponent(q),gapp=/\.github\.io$/.test(location.hostname)&&/Android.*Chrome\//.test(navigator.userAgent),out=u=>gapp?u.replace('https:','intent:')+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;S.browser_fallback_url='+encodeURIComponent(u)+';end':u;
+const web=q=>'https://www.google.com/search?q='+encodeURIComponent(q),gapp=/\.github\.io$/.test(location.hostname)&&/Android.*Chrome\//.test(navigator.userAgent),out=u=>gapp?u.replace('https://www.google.com/search','intent://www.google.com/gasearch')+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;S.browser_fallback_url='+encodeURIComponent(u)+';end':u;
 let heard=[],timer=0;const noGoogle=()=>{clearTimeout(timer);heard=[];vg.hidden=true};
 const offer=()=>{const q=heard.reduce((a,b)=>b.c>a.c?b:a).q;vg.href=out(web(q));vg.textContent='Google: '+q;vg.hidden=false;return q};
 const google=()=>{const q=offer();idle(L2('Keine Karte gefunden','No card found'),L2('Google wird geöffnet: ','Opening Google: ')+q);timer=setTimeout(()=>{location.href=vg.href;if(gapp)timer=setTimeout(()=>{if(d.open&&!document.hidden)location.href=web(q)},2000)},1200)};
