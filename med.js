@@ -258,7 +258,7 @@ P:[
 [6,12,['Chronic','Chronisch'],'flag',['HBsAg for over 6 months','HBsAg länger als 6 Monate']]
 ],S:[
 {t:'HBsAg',c:['★ over 6 months = chronic','★ über 6 Monate: chronisch'],k:'path',y:[[1,0],[2.6,1],[12,.95]]},
-{t:'HBeAg',c:['high infectivity','hohe Infektiosität'],k:'path',y:[[1.2,0],[2.6,1],[4.8,0]]},
+{t:'HBeAg',c:['stays at first, often for years','bleibt zunächst, oft jahrelang'],k:'path',y:[[1.2,0],[2.6,1],[12,.9]]},
 {t:['Anti-HBc IgM','Anti-HBc-IgM'],c:['★ recent infection','★ frische Infektion'],k:'sign',y:[[2.9,0],[4,1],[5,.8],[6.5,0]]},
 {t:['Anti-HBc IgG','Anti-HBc-IgG'],c:['for life, never after vaccination','bleibt, fehlt nach Impfung'],k:'sign',y:[[3.1,0],[5,.9],[7,1],[12,.95]]},
 {t:'Anti-HBs',c:['recovery or vaccination','Ausheilung oder Impfung'],k:'sign',y:[[0,0],[12,0]]}
