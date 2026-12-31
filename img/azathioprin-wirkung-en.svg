@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 800" font-family="Arial,Helvetica,sans-serif"><rect width="780" height="800" fill="#fff"/>
+<rect x="220" y="12" width="340" height="62" rx="12" fill="#eef2f7" stroke="#44546a" stroke-width="3"/>
+<text x="390.0" y="51.0" font-size="25" font-weight="700" text-anchor="middle" fill="#1b2838">Azathioprine (prodrug)</text>
+<path d="M390 74V116M378 104L390 118L402 104" fill="none" stroke="#44546a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="405" y="102" font-size="22" fill="#44546a">glutathione, non-enzymatic</text>
+<rect x="220" y="122" width="340" height="62" rx="12" fill="#eef2f7" stroke="#44546a" stroke-width="3"/>
+<text x="390.0" y="161.0" font-size="25" font-weight="700" text-anchor="middle" fill="#1b2838">6-Mercaptopurine</text>
+<path d="M220 153H132V232M120 220L132 234L144 220" fill="none" stroke="#c0282d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M560 153H648V232M636 220L648 234L660 220" fill="none" stroke="#8a5a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M390 184V352M378 340L390 354L402 340" fill="none" stroke="#0072bd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="240" width="250" height="112" rx="12" fill="#fdecec" stroke="#c0282d" stroke-width="3"/>
+<text x="137.0" y="274.0" font-size="24" font-weight="700" text-anchor="middle" fill="#1b2838">Xanthine oxidase</text>
+<text x="137.0" y="304.0" font-size="22" font-weight="400" text-anchor="middle" fill="#1b2838">→ thiouric acid</text>
+<text x="137.0" y="334.0" font-size="22" font-weight="400" text-anchor="middle" fill="#1b2838">inactive</text>
+<rect x="518" y="240" width="250" height="112" rx="12" fill="#fff5dd" stroke="#8a5a00" stroke-width="3"/>
+<text x="643.0" y="274.0" font-size="26" font-weight="700" text-anchor="middle" fill="#1b2838">TPMT</text>
+<text x="643.0" y="304.0" font-size="22" font-weight="400" text-anchor="middle" fill="#1b2838">→ methyl metabolites</text>
+<text x="643.0" y="334.0" font-size="22" font-weight="400" text-anchor="middle" fill="#1b2838">breakdown route</text>
+<rect x="12" y="364" width="196" height="96" rx="12" fill="#c0282d" stroke="#c0282d" stroke-width="3"/>
+<text x="110.0" y="390.0" font-size="23" font-weight="700" text-anchor="middle" fill="#fff">Allopurinol</text>
+<text x="110.0" y="420.0" font-size="22" font-weight="400" text-anchor="middle" fill="#fff">blocks it</text>
+<text x="110.0" y="450.0" font-size="23" font-weight="700" text-anchor="middle" fill="#fff">→ 1/4 dose</text>
+<text x="405" y="268" font-size="23" font-weight="700" fill="#005a96">HGPRT</text>
+<rect x="220" y="360" width="340" height="88" rx="12" fill="#dce9f5" stroke="#0072bd" stroke-width="3"/>
+<text x="390.0" y="397.0" font-size="24" font-weight="700" text-anchor="middle" fill="#1b2838">6-thioguanine nucleotides</text>
+<text x="390.0" y="427.0" font-size="22" font-weight="400" text-anchor="middle" fill="#1b2838">(active)</text>
+<path d="M560 404H602M590 392L604 404L590 416" fill="none" stroke="#8a5a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="608" y="368" width="160" height="72" rx="12" fill="#fff5dd" stroke="#8a5a00" stroke-width="3"/>
+<text x="688.0" y="397.0" font-size="23" font-weight="700" text-anchor="middle" fill="#1b2838">NUDT15</text>
+<text x="688.0" y="427.0" font-size="21" font-weight="400" text-anchor="middle" fill="#1b2838">clears TGTP</text>
+<path d="M390 448V482H135V526M123 514L135 528L147 514" fill="none" stroke="#0072bd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M390 448V482H390V526M378 514L390 528L402 514" fill="none" stroke="#0072bd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M390 448V482H645V526M633 514L645 528L657 514" fill="none" stroke="#0072bd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="534" width="246" height="112" rx="12" fill="#dce9f5" stroke="#0072bd" stroke-width="3"/>
+<text x="135.0" y="583.0" font-size="23" font-weight="700" text-anchor="middle" fill="#1b2838">Purine synthesis</text>
+<text x="135.0" y="613.0" font-size="23" font-weight="400" text-anchor="middle" fill="#1b2838">blocked</text>
+<rect x="267" y="534" width="246" height="112" rx="12" fill="#dce9f5" stroke="#0072bd" stroke-width="3"/>
+<text x="390.0" y="583.0" font-size="23" font-weight="700" text-anchor="middle" fill="#1b2838">False base</text>
+<text x="390.0" y="613.0" font-size="22" font-weight="400" text-anchor="middle" fill="#1b2838">in DNA and RNA</text>
+<rect x="522" y="534" width="246" height="112" rx="12" fill="#dce9f5" stroke="#0072bd" stroke-width="3"/>
+<text x="645.0" y="568.0" font-size="23" font-weight="700" text-anchor="middle" fill="#1b2838">6-thio-GTP</text>
+<text x="645.0" y="598.0" font-size="22" font-weight="400" text-anchor="middle" fill="#1b2838">blocks Rac1 in</text>
+<text x="645.0" y="628.0" font-size="22" font-weight="400" text-anchor="middle" fill="#1b2838">T cells</text>
+<path d="M135 646V682H390" fill="none" stroke="#0072bd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M390 646V682H390" fill="none" stroke="#0072bd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M645 646V682H390" fill="none" stroke="#0072bd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M390 682V708M378 696L390 710L402 696" fill="none" stroke="#0072bd" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="120" y="716" width="540" height="72" rx="12" fill="#1b2838" stroke="#1b2838" stroke-width="3"/>
+<text x="390.0" y="760.0" font-size="24" font-weight="700" text-anchor="middle" fill="#fff">Lymphocytes stop dividing and die</text>
+</svg>
